@@ -133,7 +133,7 @@ function renderShell() {
   const s = h('select', { onchange: (e) => { filters.status = e.target.value; renderList(); } }, h('option', { value: '' }, 'All statuses'),
     ...STATUSES.map((x) => h('option', { value: x }, x)));
   app.replaceChildren(
-    store.demo ? h('div', { class: 'demo' }, 'DEMO MODE: sample data only. Add your Firebase config in admin/firebase-config.js to go live.') : null,
+    store.demo ? h('div', { class: 'demo' }, 'DEMO MODE: sample data only. Add your Firebase config in admin/firebase-config.js to go live.') : '',
     h('div', { class: 'top' }, h('div', { class: 'top-in' },
       h('div', { class: 'brand' }, h('img', { src: '/assets/logo.png', alt: 'SRHIN', onerror: "this.style.display='none'" }), h('b', null, 'SRA Admin')),
       h('div', { class: 'who' }, h('span', null, currentUser.email),
