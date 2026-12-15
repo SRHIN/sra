@@ -108,7 +108,7 @@ function showLogin(message) {
       try { await store.reset(email.value.trim()); toast('If that account exists, a reset email was sent.'); } catch { toast('Could not send reset email.'); }
     } }, 'Forgot password?'));
   app.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'login-card' },
-    h('img', { src: '../assets/logo.png', alt: 'SRHIN', onerror: "this.style.display='none'" }),
+    h('img', { src: '/assets/logo.png', alt: 'SRHIN', onerror: "this.style.display='none'" }),
     h('h2', null, 'SRA Admin'), h('p', { style: 'color:var(--muted);font-size:.9rem' }, 'Authorised SRHIN staff only.'), form)));
 }
 
@@ -135,7 +135,7 @@ function renderShell() {
   app.replaceChildren(
     store.demo ? h('div', { class: 'demo' }, 'DEMO MODE: sample data only. Add your Firebase config in admin/firebase-config.js to go live.') : null,
     h('div', { class: 'top' }, h('div', { class: 'top-in' },
-      h('div', { class: 'brand' }, h('img', { src: '../assets/logo.png', alt: 'SRHIN', onerror: "this.style.display='none'" }), h('b', null, 'SRA Admin')),
+      h('div', { class: 'brand' }, h('img', { src: '/assets/logo.png', alt: 'SRHIN', onerror: "this.style.display='none'" }), h('b', null, 'SRA Admin')),
       h('div', { class: 'who' }, h('span', null, currentUser.email),
         h('button', { class: 'btn ghost small', onclick: async () => { unsub && unsub(); await store.signOut(); if (store.demo) showLogin(); } }, 'Sign out')))),
     h('main', null, statsBox,
