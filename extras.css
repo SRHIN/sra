@@ -5,7 +5,7 @@
 .book-holder{position:relative;display:flex;justify-content:center;align-items:center;min-height:330px;--bs:1}
 @media(max-width:900px){.book-holder{--bs:.92;min-height:calc(300px*var(--bs));margin-top:1rem}}
 @media(max-width:420px){.book-holder{--bs:.8}}
-.book-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(227,167,47,.28),rgba(227,167,47,0) 65%);filter:blur(6px);animation:glow 9s ease-in-out infinite alternate}
+.book-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(0,153,0,.3),rgba(0,153,0,0) 65%);filter:blur(6px);animation:glow 9s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
 .book-stage{position:relative;width:340px;height:230px;transform:scale(var(--bs));transform-origin:center}
 .book-bob{animation:bob 7s ease-in-out infinite;width:100%;height:100%}
@@ -23,10 +23,10 @@
 .leaf .back{transform:rotateY(180deg);border-radius:7px 2px 2px 7px;background:linear-gradient(270deg,rgba(0,0,0,.14),rgba(0,0,0,0) 9%),#fdfbf4}
 .leaf-0 .front{background:linear-gradient(135deg,#0f766e,#08403d);}
 .cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;color:#fff;text-align:center;
-  border:3px solid rgba(227,167,47,.7);border-radius:2px 7px 7px 2px;box-shadow:inset 0 0 0 5px rgba(8,64,61,.9),inset 0 0 0 6px rgba(227,167,47,.35)}
+  border:3px solid rgba(98,224,98,.75);border-radius:2px 7px 7px 2px;box-shadow:inset 0 0 0 5px rgba(8,64,61,.9),inset 0 0 0 6px rgba(98,224,98,.35)}
 .cover b{font-family:var(--font-head);font-size:1.15rem;line-height:1.1;letter-spacing:.02em}
-.cover i{display:block;width:38px;height:2px;background:var(--gold)}
-.cover small{font-size:.62rem;letter-spacing:.3em;color:var(--gold)}
+.cover i{display:block;width:38px;height:2px;background:var(--green-lt)}
+.cover small{font-size:.62rem;letter-spacing:.3em;color:var(--green-lt)}
 @keyframes flip0{
 0%,6%{transform:perspective(1500px) rotateY(0deg);z-index:4}
 11.0%{transform:perspective(1500px) rotateY(-90deg);z-index:4}
@@ -68,7 +68,7 @@
 }
 .leaf-3{animation:flip3 22s ease-in-out infinite}
 
-.spark{position:absolute;border-radius:50%;background:var(--gold);opacity:0;animation:rise linear infinite}
+.spark{position:absolute;border-radius:50%;background:var(--green-lt);opacity:0;animation:rise linear infinite}
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.55}100%{transform:translateY(-150px);opacity:0}}
 @media(prefers-reduced-motion:reduce){
   .book,.book-bob,.leaf,.back-left,.book-glow,.spark{animation:none!important}
@@ -81,7 +81,7 @@
 .section,.cta-band{position:relative;overflow:hidden}
 .section>.container,.cta-band>.container{position:relative;z-index:1}
 .deco{position:absolute;pointer-events:none;color:var(--teal-600);opacity:.11;animation:drift 26s ease-in-out infinite alternate;z-index:0}
-.deco.indigo{color:var(--indigo)}.deco.gold{color:var(--gold-dark);opacity:.16}.deco.light{color:#fff;opacity:.08}
+.deco.indigo{color:var(--indigo)}.deco.gold{color:var(--green-dark);opacity:.16}.deco.light{color:#fff;opacity:.08}
 .deco circle{animation:pulse 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes drift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(16px,-14px,0) rotate(3deg)}}
 @keyframes pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
@@ -92,7 +92,7 @@
 .d-helix-r{top:6%;right:3%;width:70px}
 .d-helix-l{top:8%;left:2%;width:64px}
 @media(max-width:760px){.deco{opacity:.07}.d-helix-r,.d-helix-l{display:none}}
-.section.dark::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 260px at 20% 0%,rgba(227,167,47,.12),transparent 70%),radial-gradient(500px 300px at 90% 100%,rgba(31,82,163,.25),transparent 70%);animation:glowshift 14s ease-in-out infinite alternate;pointer-events:none}
+.section.dark::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 260px at 20% 0%,rgba(0,153,0,.16),transparent 70%),radial-gradient(500px 300px at 90% 100%,rgba(0,85,170,.3),transparent 70%);animation:glowshift 14s ease-in-out infinite alternate;pointer-events:none}
 @keyframes glowshift{from{opacity:.6}to{opacity:1}}
 .section.alt{background:linear-gradient(180deg,#f7f5ee,#f2f4ed)}
 
@@ -102,6 +102,6 @@
 .pill{transition:transform .2s,background .2s}.pill:hover{transform:translateY(-2px);background:#f4f6ff}
 .eyebrow::before{content:"";display:inline-block;width:22px;height:2px;background:currentColor;vertical-align:middle;margin-right:.6em;opacity:.7}
 .center .eyebrow::after{content:"";display:inline-block;width:22px;height:2px;background:currentColor;vertical-align:middle;margin-left:.6em;opacity:.7}
-.hero h1 em{background:linear-gradient(100deg,var(--gold),#f6d38a,var(--gold));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 9s ease-in-out infinite}
+.hero h1 em{background:linear-gradient(100deg,var(--green-lt),#c4f7c4,var(--green-lt));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 9s ease-in-out infinite}
 @keyframes shimmer{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.deco,.deco circle,.section.dark::after,.hero h1 em{animation:none!important}}
