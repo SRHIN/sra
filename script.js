@@ -129,3 +129,13 @@
     $$('.reveal').forEach(function(el){io.observe(el)});
   } else $$('.reveal').forEach(function(el){el.classList.add('in')});
 })();
+
+
+/* apply page: fade hint while a benefits list has more to scroll */
+(function(){
+  var lists=document.querySelectorAll('.apply-card .checks');
+  function upd(el){ el.classList.toggle('more', el.scrollHeight>el.clientHeight+4 && el.scrollTop+el.clientHeight<el.scrollHeight-6); }
+  lists.forEach(function(el){ upd(el); el.addEventListener('scroll',function(){upd(el)},{passive:true}); });
+  window.addEventListener('resize',function(){ lists.forEach(upd); });
+  window.addEventListener('load',function(){ lists.forEach(upd); });
+})();
