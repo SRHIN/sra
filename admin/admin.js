@@ -176,6 +176,8 @@ function openDrawer(id) {
   const fee = h('input', { type: 'text', value: a.feeAmount || '', placeholder: 'e.g. amount communicated privately' });
   const notes = h('textarea', { rows: 4, placeholder: 'Internal notes (never shown to the applicant)' }); notes.value = a.notes || '';
   const save = h('button', { class: 'btn', onclick: async () => {
+    if (status.value === 'Approved' && a.status !== 'Approved' &&
+        !confirm('Approving sends this applicant their approval email with payment instructions automatically, about 10 minutes after you save. Continue?')) return;
     save.disabled = true;
     try {
       const patch = { status: status.value, paymentStatus: pay.value, verified: verified.checked, feeAmount: fee.value.trim(), notes: notes.value };
@@ -206,7 +208,15 @@ function openDrawer(id) {
       h('span', { class: 'pill p-' + a.pathway }, PATHWAYS[a.pathway] || a.pathway), ' ', h('small', { style: 'color:var(--muted)' }, fmtDate(a.submittedAt))),
       h('button', { class: 'btn ghost small', onclick: close }, 'Close')),
     h('div', { class: 'd-body' },
-      h('section', null, h('h3', null, 'Review'), h('div', { class: 'review' },
+      h('section', null, h('h3', null, 'Review'),
+        (() => {
+          const sent = a.approvalEmailSentAt?.toDate?.() || null;
+          const msg = sent ? `Approval email sent ${fmtDate(sent)} to ${a.approvalEmailSentTo || a.email}.`
+            : a.approvalEmailError ? `Approval email could not be sent: ${a.approvalEmailError}`
+            : a.status === 'Approved' ? 'Approved. The approval email will be sent automatically within about 10 minutes.' : '';
+          return msg ? h('p', { class: 'mailstate', style: 'margin:.2rem 0 .8rem;font-size:.9rem;color:var(--teal-700)' }, msg) : null;
+        })(),
+        h('div', { class: 'review' },
         h('div', null, h('label', null, 'Status'), status), h('div', null, h('label', null, 'Payment'), pay),
         h('label', { class: 'check full' }, verified, 'Category and eligibility verified'),
         h('div', { class: 'full' }, h('label', null, 'Fee (private note)'), fee),
