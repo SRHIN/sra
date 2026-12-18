@@ -30,7 +30,6 @@
       el.addEventListener('click',function(e){
         e.preventDefault();
         if(key==='privacy'||key==='terms') showModal('Coming soon','The approved '+(key==='privacy'?'Privacy Policy':'Terms and Conditions')+' will be published here once supplied.');
-        else if(key==='memberLogin') showModal('Member portal coming soon','The secure member login and dashboard will open here once the member portal is launched.');
         else showModal('Application link coming soon','This application form link will be added as soon as it is supplied. Please check back shortly.');
       });
     }
@@ -41,7 +40,7 @@
   var hasContact=!!(ct.email||(ct.numbers&&ct.numbers.length)), hasTesti=!!(C.testimonials&&C.testimonials.length);
   $$('[data-requires]').forEach(function(el){
     var r=el.getAttribute('data-requires');
-    if((r==='memberlogin'&&!(C.links&&C.links.memberLogin))||(r==='induction'&&!(C.cohort&&C.cohort.induction))||(r==='contact'&&!hasContact)||(r==='email'&&!ct.email)||(r==='testimonials'&&!hasTesti)) el.remove();
+    if((r==='induction'&&!(C.cohort&&C.cohort.induction))||(r==='contact'&&!hasContact)||(r==='email'&&!ct.email)||(r==='testimonials'&&!hasTesti)) el.remove();
   });
   $$('[data-contact=email]').forEach(function(el){
     if(ct.email){el.textContent=ct.email; el.href='mailto:'+ct.email;} else {(el.closest('li, .card')||el).remove();}

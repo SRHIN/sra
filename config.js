@@ -9,7 +9,6 @@ window.SRA = {
     masters: "https://forms.gle/hyaEvPuVYx9dT1ec9",         
     professional: "https://forms.gle/A2BXGfKKHg82VmFQA",    
     diaspora: "https://forms.gle/sFbQ5xPPUNvAAkhq9",        
-    memberLogin: "",     // Member portal URL (Phase 3)
     privacy: "",         // Privacy policy URL (when approved)
     terms: ""            // Terms and conditions URL (when approved)
   },

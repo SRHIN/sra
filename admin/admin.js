@@ -129,7 +129,10 @@ async function enter(user) {
   // Payment submissions are optional: if the rules are not published yet this just stays empty.
   unsubPay = store.subscribePayments((list) => { payments = list; renderList(); }, () => {});
 }
-const paymentsFor = (a) => payments.filter((p) => p.email && a.email && p.email.trim().toLowerCase() === a.email.trim().toLowerCase());
+// A payment belongs to an application when the email matches AND the pathway matches
+// (if the payment form's pathway could not be read, it falls back to matching on email only).
+const paymentsFor = (a) => payments.filter((p) => p.email && a.email && p.email.trim().toLowerCase() === a.email.trim().toLowerCase()
+  && (!p.pathway || p.pathway === a.pathway));
 
 let listBox, statsBox;
 function renderShell() {
