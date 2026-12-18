@@ -44,6 +44,8 @@ async function createStore() {
     isAdmin: async (u) => (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(),
     subscribe: (cb, onErr) => F.onSnapshot(F.query(F.collection(db, 'applications'), F.orderBy('submittedAt', 'desc'), F.limit(1000)),
       (snap) => cb(snap.docs.map(toApp)), onErr),
+    subscribePayments: (cb, onErr) => F.onSnapshot(F.query(F.collection(db, 'payments'), F.orderBy('submittedAt', 'desc'), F.limit(1000)),
+      (snap) => cb(snap.docs.map((d) => { const x = d.data(); return { ...x, id: d.id, submittedAt: x.submittedAt?.toDate?.() || new Date(), driveFiles: x.driveFiles || [] }; })), onErr),
     update: (id, patch, entry, user) => F.updateDoc(F.doc(db, 'applications', id), {
       ...patch, updatedAt: F.serverTimestamp(), updatedBy: user.email,
       history: F.arrayUnion({ at: new Date().toISOString(), by: user.email, ...entry }),
@@ -79,6 +81,8 @@ function demoStore() {
     signIn: async () => {},
     signOut: async () => {}, reset: async () => {}, isAdmin: async () => true,
     subscribe: (cb) => { listener = cb; cb(apps); return () => {}; },
+    subscribePayments: (cb) => { cb([{ id: 'payment-demo1', fullName: 'Demo Applicant Five', email: 'demo4@example.com', pathway: 'undergraduate', amount: '20,000', currency: 'NGN',
+      datePaid: '2027-01-10', method: 'Bank transfer', reference: 'DEMO-REF-001', payerName: 'Demo Applicant Five', submittedAt: d(0), driveFiles: [] }]); return () => {}; },
     update: async (id, patch, entry) => { apps = apps.map((a) => a.id === id ? { ...a, ...patch, history: [...a.history, { at: new Date().toISOString(), by: user.email, ...entry }] } : a); listener && listener(apps); },
     fileUrl: async () => { throw new Error('Demo file: nothing to open'); },
     _user: user,
@@ -86,7 +90,7 @@ function demoStore() {
 }
 
 /* ---------------------------------------------------------------- views */
-let store, currentUser, apps = [], unsub, pendingMsg = '', filters = { q: '', pathway: '', status: '' };
+let store, currentUser, apps = [], payments = [], unsub, unsubPay, pendingMsg = '', filters = { q: '', pathway: '', status: '' };
 
 function showLogin(message) {
   message = message || pendingMsg; pendingMsg = '';
@@ -122,7 +126,10 @@ async function enter(user) {
   renderShell();
   unsub = store.subscribe((list) => { apps = list; renderList(); },
     () => toast('Could not load applications. Check your permissions.'));
+  // Payment submissions are optional: if the rules are not published yet this just stays empty.
+  unsubPay = store.subscribePayments((list) => { payments = list; renderList(); }, () => {});
 }
+const paymentsFor = (a) => payments.filter((p) => p.email && a.email && p.email.trim().toLowerCase() === a.email.trim().toLowerCase());
 
 let listBox, statsBox;
 function renderShell() {
@@ -164,7 +171,8 @@ function renderList() {
       h('td', null, h('span', { class: 'pill p-' + a.pathway }, PATHWAYS[a.pathway] || a.pathway)),
       h('td', null, fmtDate(a.submittedAt)),
       h('td', null, String(a.files.length + a.driveFiles.filter((d) => !a.files.some((f) => f.driveId === d.driveId)).length)),
-      h('td', null, h('span', { class: 'pill ' + sClass(a.status) }, a.status))))))));
+      h('td', null, h('span', { class: 'pill ' + sClass(a.status) }, a.status),
+        paymentsFor(a).length && a.paymentStatus !== 'Paid' ? h('span', { class: 'pill p-pay', title: 'A payment confirmation was submitted. Check it and mark as Paid.' }, 'Payment submitted') : null)))))));
 }
 
 function openDrawer(id) {
@@ -178,6 +186,7 @@ function openDrawer(id) {
   const save = h('button', { class: 'btn', onclick: async () => {
     if (status.value === 'Approved' && a.status !== 'Approved' &&
         !confirm('Approving sends this applicant their approval email with payment instructions automatically, about 10 minutes after you save. Continue?')) return;
+    if (pay.value === 'Paid' && a.paymentStatus !== 'Paid' && !confirm('Marking this applicant as Paid sends them the enrolment welcome email with their WhatsApp group link, about 10 minutes after you save. Continue?')) return;
     save.disabled = true;
     try {
       const patch = { status: status.value, paymentStatus: pay.value, verified: verified.checked, feeAmount: fee.value.trim(), notes: notes.value };
@@ -210,17 +219,31 @@ function openDrawer(id) {
     h('div', { class: 'd-body' },
       h('section', null, h('h3', null, 'Review'),
         (() => {
+          const lines = [];
           const sent = a.approvalEmailSentAt?.toDate?.() || null;
-          const msg = sent ? `Approval email sent ${fmtDate(sent)} to ${a.approvalEmailSentTo || a.email}.`
+          lines.push(sent ? `Approval email sent ${fmtDate(sent)} to ${a.approvalEmailSentTo || a.email}.`
             : a.approvalEmailError ? `Approval email could not be sent: ${a.approvalEmailError}`
-            : a.status === 'Approved' ? 'Approved. The approval email will be sent automatically within about 10 minutes.' : '';
-          return msg ? h('p', { class: 'mailstate', style: 'margin:.2rem 0 .8rem;font-size:.9rem;color:var(--teal-700)' }, msg) : null;
+            : a.status === 'Approved' ? 'Approved. The approval email will be sent automatically within about 10 minutes.' : '');
+          const wsent = a.welcomeEmailSentAt?.toDate?.() || null;
+          lines.push(wsent ? `Welcome email with WhatsApp link sent ${fmtDate(wsent)} to ${a.welcomeEmailSentTo || a.email}.`
+            : a.welcomeEmailError ? `Welcome email could not be sent: ${a.welcomeEmailError}`
+            : a.paymentStatus === 'Paid' && ['Approved', 'Payment received'].includes(a.status) ? 'Marked as paid. The welcome email will be sent automatically within about 10 minutes.'
+            : a.paymentStatus === 'Paid' ? 'Marked as paid, but the welcome email is only sent when the status is Approved or Payment received.' : '');
+          const shown = lines.filter(Boolean);
+          return shown.length ? h('div', { class: 'mailstate', style: 'margin:.2rem 0 .8rem;font-size:.9rem;color:var(--teal-700)' }, ...shown.map((t) => h('p', { style: 'margin:.15rem 0' }, t))) : null;
         })(),
         h('div', { class: 'review' },
         h('div', null, h('label', null, 'Status'), status), h('div', null, h('label', null, 'Payment'), pay),
         h('label', { class: 'check full' }, verified, 'Category and eligibility verified'),
         h('div', { class: 'full' }, h('label', null, 'Fee (private note)'), fee),
         h('div', { class: 'full' }, h('label', null, 'Notes'), notes), h('div', { class: 'full' }, save))),
+      h('section', null, h('h3', null, `Payment submissions (${paymentsFor(a).length})`), paymentsFor(a).length
+        ? h('div', { class: 'files' }, ...paymentsFor(a).map((p) => h('div', { class: 'file', style: 'align-items:flex-start' },
+            h('div', null, h('strong', null, `${p.currency || ''} ${p.amount || ''}`.trim() || 'Amount not stated'), ` · ${p.method || 'method not stated'}`, h('br'),
+              h('small', null, `Paid ${p.datePaid || '—'} · Ref ${p.reference || '—'} · Paying account: ${p.payerName || '—'}`), h('br'),
+              h('small', null, `Submitted ${fmtDate(p.submittedAt)}`)),
+            h('div', null, ...p.driveFiles.map((d) => h('a', { class: 'btn ghost small', href: /^https:\/\/(drive|docs)\.google\.com\//.test(d.driveUrl) ? d.driveUrl : '#', target: '_blank', rel: 'noopener' }, 'Open proof'))))))
+        : h('p', { style: 'color:var(--muted)' }, 'No payment confirmation submitted yet.')),
       h('section', null, h('h3', null, 'Contact'), h('div', { class: 'answers' },
         h('div', null, h('dt', null, 'Email'), h('dd', null, a.email || '—')), h('div', null, h('dt', null, 'Phone'), h('dd', null, a.phone || '—')))),
       h('section', null, h('h3', null, `Files (${fileRows.length})`), fileRows.length ? h('div', { class: 'files' }, ...fileRows) : h('p', { style: 'color:var(--muted)' }, 'No files uploaded.')),
@@ -249,5 +272,5 @@ function exportCsv() {
 /* ---------------------------------------------------------------- start */
 (async () => {
   try { store = await createStore(); } catch (e) { app.replaceChildren(h('p', { class: 'loading' }, 'Could not load the admin tools. Check your connection and Firebase config.')); return; }
-  store.onUser(async (u) => { if (u) { try { await enter(u); } catch { showLogin('Could not verify access.'); } } else { unsub && unsub(); showLogin(); } });
+  store.onUser(async (u) => { if (u) { try { await enter(u); } catch { showLogin('Could not verify access.'); } } else { unsub && unsub(); unsubPay && unsubPay(); showLogin(); } });
 })();

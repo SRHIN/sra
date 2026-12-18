@@ -41,7 +41,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f6faf9}
 td small{display:block;color:var(--muted)}
 .empty{padding:2.5rem;text-align:center;color:var(--muted)}
 .pill{display:inline-block;padding:.15em .7em;border-radius:99px;font-size:.75rem;font-weight:700;white-space:nowrap}
-.p-undergraduate{background:#dff1ee;color:#0b5d58}.p-masters{background:#e6e9f8;color:#0055aa}.p-professional{background:#fdf0cf;color:#8a5d00}.p-diaspora{background:#fbe3dd;color:#a2402d}
+.p-undergraduate{background:#dff1ee;color:#0b5d58}.p-masters{background:#e6e9f8;color:#0055aa}.p-professional{background:#e0f5e0;color:#007a00}.p-diaspora{background:#fbe3dd;color:#a2402d}
 .s-New{background:#e6e9f8;color:#0055aa}.s-Under{background:#fdf0cf;color:#8a5d00}.s-Verified{background:#dff1ee;color:#0b5d58}.s-Fee{background:#f1e6fb;color:#6a2a9a}.s-Payment{background:#dff1ee;color:#0b5d58}.s-Approved{background:#cdeed2;color:#146b24}.s-More{background:#fdf0cf;color:#8a5d00}.s-Rejected{background:#fbe3dd;color:#a2402d}
 
 /* drawer */
@@ -65,3 +65,4 @@ td small{display:block;color:var(--muted)}
 @media(max-width:640px){.review{grid-template-columns:1fr}.who span{display:none}}
 
 h1,h2,h3,.brand b,.stat b{font-weight:400}
+.p-pay{background:#e3eefb;color:#0055aa;margin-left:.4rem}
