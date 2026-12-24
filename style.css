@@ -300,3 +300,4 @@ h1{letter-spacing:-.02em}
   .apply-card .checks::-webkit-scrollbar-thumb{background:rgba(15,118,110,.35);border-radius:5px}
   .apply-card .checks.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);mask-image:linear-gradient(#000 calc(100% - 38px),transparent)}
 }
+footer.site [data-contact=numbers]>span+span{margin-top:.55em}
